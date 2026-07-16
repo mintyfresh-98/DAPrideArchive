@@ -72,13 +72,47 @@ def load_matches() -> pd.DataFrame:
 def main():
     # st.set_page_config() customizes the browser tab; must be the
     # first Streamlit command in the script.
-    st.set_page_config(page_title="La Voz Archive Search", layout="wide")
+    st.set_page_config(page_title="Queer Lineages", layout="wide")
 
-    st.title("La Voz Archive — Keyword Match Search")
-    st.caption(
-        "Browse the matches tag.py found for LGBTQ+ identity and "
-        "activism/organizing terms across the digitized La Voz archive."
-    )
+    # Hero section: st.markdown() with unsafe_allow_html=True lets us
+    # drop in raw HTML/CSS for layout Streamlit's built-in widgets
+    # don't support directly (custom fonts, precise spacing, etc.).
+    # This block is static markup - no scripts, no external requests -
+    # so allowing HTML here doesn't open up anything unsafe.
+    st.markdown("""
+<div style="padding: 1rem 0 1.5rem;">
+  <p style="font-size: 13px; color: #999; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 6px;">De Anza Pride Center</p>
+  <h1 style="font-size: 36px; font-weight: 600; margin: 0 0 8px; font-family: Georgia, serif;">Queer Lineages</h1>
+  <p style="font-size: 16px; color: #666; margin: 0; max-width: 480px;">A searchable archive of LGBTQ+ history in De Anza's student newspaper, 1967–2018.</p>
+</div>
+""", unsafe_allow_html=True)
+
+    st.markdown("""
+<svg width="100%" viewBox="0 0 680 200" role="img" style="margin: 8px 0 24px; border-radius: 12px;">
+  <title>Timeline thread illustration</title>
+  <desc>A warm-toned illustration of a thread connecting archival newspaper fragments across decades, from 1975 to 2026.</desc>
+  <rect x="0" y="0" width="680" height="200" fill="#FAECE7" rx="12"/>
+  <rect x="40" y="40" width="90" height="120" fill="#F5C4B3" rx="4" transform="rotate(-4 85 100)"/>
+  <rect x="295" y="50" width="90" height="120" fill="#F0997B" rx="4" transform="rotate(3 340 110)"/>
+  <rect x="550" y="42" width="90" height="120" fill="#D85A30" rx="4" transform="rotate(-2 595 102)"/>
+  <path d="M85 100 C 200 60, 250 150, 340 110 S 480 60, 595 102" fill="none" stroke="#993C1D" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="85" cy="100" r="4" fill="#4A1B0C"/>
+  <circle cx="340" cy="110" r="4" fill="#4A1B0C"/>
+  <circle cx="595" cy="102" r="4" fill="#4A1B0C"/>
+  <text x="85" y="180" text-anchor="middle" font-size="12" fill="#4A1B0C" font-family="sans-serif">1975</text>
+  <text x="340" y="180" text-anchor="middle" font-size="12" fill="#4A1B0C" font-family="sans-serif">2016</text>
+  <text x="595" y="180" text-anchor="middle" font-size="12" fill="#4A1B0C" font-family="sans-serif">2026</text>
+</svg>
+""", unsafe_allow_html=True)
+
+    with st.expander("About this project", expanded=False):
+        st.markdown("""
+For decades, *La Voz* — De Anza's student newspaper — has quietly documented the college's queer history: organizing, joy, backlash, and belonging. Much of it was never indexed or searchable.
+
+This project extracts and tags that coverage across 174 digitized issues, spanning 1967 to 2018. It also documents what's missing: a real gap from 1980 to 2010, including the founding of GAYLEAF and the AIDS crisis era, that the newspaper record alone can't recover.
+
+Prior oral history material referenced during this project is intentionally excluded pending a consent and provenance review — this archive treats who gets named, and on what terms, as a real editorial decision, not an afterthought.
+        """)
 
     # Make it obvious which dataset is loaded, since the two have very
     # different sizes/scope (curated public sample vs. full archive).

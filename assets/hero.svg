@@ -1,0 +1,13 @@
+<svg width="680" height="200" viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="680" height="200" fill="#FAECE7" rx="12"/>
+  <rect x="40" y="40" width="90" height="120" fill="#F5C4B3" rx="4" transform="rotate(-4 85 100)"/>
+  <rect x="295" y="50" width="90" height="120" fill="#F0997B" rx="4" transform="rotate(3 340 110)"/>
+  <rect x="550" y="42" width="90" height="120" fill="#D85A30" rx="4" transform="rotate(-2 595 102)"/>
+  <path d="M85 100 C 200 60, 250 150, 340 110 S 480 60, 595 102" fill="none" stroke="#993C1D" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="85" cy="100" r="4" fill="#4A1B0C"/>
+  <circle cx="340" cy="110" r="4" fill="#4A1B0C"/>
+  <circle cx="595" cy="102" r="4" fill="#4A1B0C"/>
+  <text x="85" y="180" text-anchor="middle" font-size="12" fill="#4A1B0C" font-family="sans-serif">1975</text>
+  <text x="340" y="180" text-anchor="middle" font-size="12" fill="#4A1B0C" font-family="sans-serif">2016</text>
+  <text x="595" y="180" text-anchor="middle" font-size="12" fill="#4A1B0C" font-family="sans-serif">2026</text>
+</svg>

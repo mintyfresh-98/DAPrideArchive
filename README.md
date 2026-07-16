@@ -1,4 +1,9 @@
-# La Voz Archive
+![Queer Lineages](assets/hero.svg)
+
+# Queer Lineages
+_A searchable archive of LGBTQ+ history in De Anza's student newspaper, 1967–2018._
+
+### La Voz Archive
 
 Tools for digitizing and searching De Anza College's student newspaper,
 *La Voz*, for LGBTQ+ identity and activism/organizing coverage.
