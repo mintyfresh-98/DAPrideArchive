@@ -20,11 +20,12 @@ consent review).
 
 ```
 data/
-  raw_pdfs/     PDF scans of La Voz issues (input - not modified)
-  processed/    extracted plain text, one .txt per PDF (from extract.py)
-  output/       keyword_matches.csv (from tag.py)
-  references/   background reading - institutional history docs and
-                interview transcripts (see NOTES.md before touching these)
+  raw_pdfs/            PDF scans of La Voz issues (input - not modified)
+  processed/           extracted plain text, one .txt per PDF (from extract.py)
+  output/              keyword_matches.csv (from tag.py) - full dataset, not committed
+  sample_matches.csv   small, hand-picked public sample - what app.py uses by default
+  references/          background reading - institutional history docs and
+                       interview transcripts (see NOTES.md before touching these)
 src/
   extract.py                PDF -> text
   keywords.py               the search term list
@@ -101,8 +102,19 @@ Opens a browser tab at `http://localhost:8501` with:
 - a table of matching rows showing year, keyword, page, source PDF,
   and snippet
 
-If you see an error that `keyword_matches.csv` doesn't exist, run
-`src/tag.py` first.
+By default the app reads `data/sample_matches.csv` (the small,
+hand-picked public sample — see below) — this is what's used when the
+app is deployed publicly. To browse the full `data/output/keyword_matches.csv`
+locally instead, set the `LAVOZ_MATCHES_CSV` environment variable:
+
+```
+LAVOZ_MATCHES_CSV=data/output/keyword_matches.csv streamlit run app/app.py
+```
+
+A caption at the top of the page always shows which dataset is
+currently loaded. If you see an error that a CSV file doesn't exist,
+run `src/tag.py` first (for the full dataset) or check that
+`data/sample_matches.csv` exists (for the default/public one).
 
 ## Adding new PDFs to the archive
 

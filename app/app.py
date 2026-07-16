@@ -22,13 +22,33 @@ slider, change a dropdown). That's normal and is how Streamlit apps
 work - it's why we cache the slow part (loading the CSV) below.
 """
 
+import os
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-MATCHES_CSV = PROJECT_ROOT / "data" / "output" / "keyword_matches.csv"
+
+# By default this app reads the small, hand-curated sample_matches.csv
+# (safe to deploy publicly - see NOTES.md for why the full dataset
+# isn't). To browse the full data/output/keyword_matches.csv locally
+# instead, set the LAVOZ_MATCHES_CSV environment variable to its path
+# before running streamlit, e.g.:
+#
+#   LAVOZ_MATCHES_CSV=data/output/keyword_matches.csv streamlit run app/app.py
+#
+# We use an environment variable rather than a hardcoded flag in this
+# file on purpose: a flag you edit and forget to switch back is easy
+# to accidentally commit and deploy. An env var isn't part of the
+# file's content at all, so the deployed app always falls back to the
+# safe default with nothing to accidentally expose - you have to
+# deliberately set it in your own shell to see the full dataset.
+DEFAULT_MATCHES_CSV = PROJECT_ROOT / "data" / "sample_matches.csv"
+
+_env_path = os.environ.get("LAVOZ_MATCHES_CSV")
+MATCHES_CSV = Path(_env_path) if _env_path else DEFAULT_MATCHES_CSV
+USING_FULL_DATASET = bool(_env_path)
 
 
 # @st.cache_data tells Streamlit "run this function once, remember
@@ -60,14 +80,23 @@ def main():
         "activism/organizing terms across the digitized La Voz archive."
     )
 
+    # Make it obvious which dataset is loaded, since the two have very
+    # different sizes/scope (curated public sample vs. full archive).
+    if USING_FULL_DATASET:
+        st.caption(f"📂 Full dataset (via LAVOZ_MATCHES_CSV): {MATCHES_CSV.name}")
+    else:
+        st.caption("📄 Public sample dataset (sample_matches.csv)")
+
     if not MATCHES_CSV.exists():
         # st.error() shows a red message box instead of crashing, so
         # someone opening the app without having run tag.py yet gets
         # a helpful message instead of a traceback.
-        st.error(
-            f"Couldn't find {MATCHES_CSV.relative_to(PROJECT_ROOT)}. "
+        hint = (
             "Run `python3 src/tag.py` first to generate it."
+            if USING_FULL_DATASET
+            else "Check that data/sample_matches.csv exists in the repo."
         )
+        st.error(f"Couldn't find {MATCHES_CSV}. {hint}")
         return
 
     df = load_matches()
