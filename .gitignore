@@ -1,0 +1,18 @@
+# Private mapping of real transcript filenames to their anonymized
+# names (see src/anonymize_transcripts.py). Contains real names -
+# must never be committed.
+data/references/_private_mapping.csv
+
+# Raw source PDFs and generated tagging output - large/derived data,
+# not tracked in git.
+data/raw_pdfs/
+data/output/
+
+# Interview transcripts - consent/provenance review pending (see
+# NOTES.md). Filenames were already anonymized, but the transcript
+# content itself shouldn't go into git history until that review is
+# done.
+data/references/transcript_*.pdf
+
+# macOS Finder junk files.
+.DS_Store
