@@ -22,7 +22,9 @@ slider, change a dropdown). That's normal and is how Streamlit apps
 work - it's why we cache the slow part (loading the CSV) below.
 """
 
+import html
 import os
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -50,6 +52,16 @@ _env_path = os.environ.get("LAVOZ_MATCHES_CSV")
 MATCHES_CSV = Path(_env_path) if _env_path else DEFAULT_MATCHES_CSV
 USING_FULL_DATASET = bool(_env_path)
 
+# Source PDFs live in two different places depending on which dataset
+# we're using: the public sample only ships with the ~14 PDFs its own
+# rows reference (assets/sample_pdfs/), while the full dataset needs
+# the complete local archive (data/raw_pdfs/) that isn't in the repo.
+PDF_DIR = (
+    PROJECT_ROOT / "data" / "raw_pdfs"
+    if USING_FULL_DATASET
+    else PROJECT_ROOT / "assets" / "sample_pdfs"
+)
+
 
 # @st.cache_data tells Streamlit "run this function once, remember
 # the result, and reuse it" instead of re-reading the CSV from disk
@@ -67,6 +79,22 @@ def load_matches() -> pd.DataFrame:
     df["year"] = df["file"].str.split("_").str[2].astype(int)
 
     return df
+
+
+def format_citation(filename: str, page) -> str:
+    """Build a citation line like "La Voz, De Anza College, January 31,
+    1975, p. 4" from a filename like "da_lavoz_1975_01_31.txt" and a page
+    number.
+
+    Splitting "da_lavoz_1975_01_31" on "_" gives
+    ["da", "lavoz", "1975", "01", "31"] - the year, month, and day are
+    always the 3rd, 4th, and 5th pieces. We turn those into a real
+    datetime.date so we can use its strftime("%B") to get the full
+    month name ("January") instead of formatting it by hand.
+    """
+    _, _, year, month, day = Path(filename).stem.split("_")
+    d = date(int(year), int(month), int(day))
+    return f"La Voz, De Anza College, {d.strftime('%B')} {d.day}, {d.year}, p. {page}"
 
 
 def main():
@@ -166,27 +194,80 @@ Prior oral history material referenced during this project is intentionally excl
 
     st.write(f"**{len(filtered)}** matches (out of {len(df)} total)")
 
-    # Reorder/rename columns for display purposes only (doesn't
-    # change the underlying data) - source_pdf and snippet are what
-    # the user most wants to see, so put them front and center.
-    display_df = filtered[["year", "keyword", "page", "source_pdf", "snippet"]].rename(
-        columns={
-            "year": "Year",
-            "keyword": "Keyword",
-            "page": "Page",
-            "source_pdf": "Source PDF",
-            "snippet": "Snippet",
-        }
-    )
+    # One card per match, instead of a plain table. We loop over the
+    # DataFrame's rows with .iterrows(), which gives us (index, row)
+    # pairs - we don't need the index here, so it's thrown away as "_".
+    # Only sample_matches.csv has a "summary" column - the full
+    # keyword_matches.csv (1,740 rows) doesn't, since summaries are
+    # hand-reviewed rather than generated live. Fall back to the raw
+    # snippet when browsing the full dataset so that mode still works.
+    has_summaries = "summary" in filtered.columns
 
-    # st.dataframe() renders an interactive table: sortable columns,
-    # a search-ish scrollbar, and it resizes to the browser window.
-    # width="stretch" makes it fill the available horizontal space.
-    st.dataframe(
-        display_df,
-        width="stretch",
-        hide_index=True,
-    )
+    # enumerate() gives us a running count (0, 1, 2, ...) alongside each
+    # row - we need this because the full dataset can have more than one
+    # match for the same keyword on the same page (e.g. "Demonstration"
+    # appearing 3 times on one page), which would otherwise give two
+    # cards the exact same download_button key below and crash the app.
+    for i, (_, row) in enumerate(filtered.iterrows()):
+        body_text = row["summary"] if has_summaries else row["snippet"]
+        # The card is a styled <div> with a left accent stripe - opened
+        # here and left UNCLOSED on purpose. Streamlit renders each
+        # st.markdown()/st.download_button() call as its own element in
+        # the page, in order, so an unclosed <div> visually wraps
+        # everything that follows (including the real download_button
+        # widget below, which can't itself be placed inside raw HTML)
+        # until we close it with a second st.markdown() call afterward.
+        st.markdown(
+            f"""
+<div style="
+    background:#FFFFFF;
+    border-left:5px solid #D85A30;
+    border-radius:8px;
+    padding:16px 20px 4px;
+    margin-top:16px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.08);
+">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; gap:12px;">
+    <span style="font-weight:600; font-size:15px; color:#4A1B0C;">{row['year']}</span>
+    <span style="background:#F0997B; color:#4A1B0C; font-size:12px; font-weight:600;
+                 padding:2px 10px; border-radius:12px; white-space:nowrap;">{html.escape(row['keyword'])}</span>
+  </div>
+  <p style="font-size:14px; color:#333333; line-height:1.5; margin:0 0 8px;">
+    {html.escape(body_text)}
+  </p>
+  <p style="font-size:12px; color:#8A6F63; font-style:italic; margin:0 0 12px;">
+    {html.escape(format_citation(row['file'], row['page']))}
+  </p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+
+        pdf_path = PDF_DIR / row["source_pdf"]
+        if pdf_path.exists():
+            # st.download_button() is the reliable, version-independent
+            # way to offer a local file for download in Streamlit - it
+            # reads the file's bytes into memory and serves them itself,
+            # rather than relying on a plain hyperlink, which Streamlit
+            # doesn't support for arbitrary local files without extra
+            # server configuration. It's automatically styled using
+            # our theme's primaryColor, so it matches the rest of the app.
+            st.download_button(
+                label=f"📄 Open source PDF (p. {row['page']}) — {row['source_pdf']}",
+                data=pdf_path.read_bytes(),
+                file_name=row["source_pdf"],
+                mime="application/pdf",
+                # A key uniquely identifies this widget to Streamlit.
+                # Without one, two cards for the same PDF/page would
+                # collide; combining file, keyword, and page keeps each
+                # button's key unique across the whole page.
+                key=f"pdf-{i}-{row['file']}-{row['keyword']}-{row['page']}",
+            )
+        else:
+            st.caption(f"⚠️ Source PDF not available locally: {row['source_pdf']}")
+
+        # Close the card div that was opened above.
+        st.markdown("</div>", unsafe_allow_html=True)
 
 
 # Streamlit scripts don't strictly need this `if __name__ == "__main__"`

@@ -38,6 +38,13 @@ src/
   anonymize_transcripts.py  one-time utility, see NOTES.md
 app/
   app.py         Streamlit search/browse UI
+assets/
+  hero.svg           timeline illustration embedded in this README
+  sample_pdfs/       the ~14 source PDFs referenced by sample_matches.csv,
+                     so the deployed app's "Open source PDF" buttons work
+                     without needing the full raw_pdfs/ archive
+.streamlit/
+  config.toml    custom theme (colors, font) for the app
 ```
 
 ## Setup
